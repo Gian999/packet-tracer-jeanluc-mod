@@ -1,0 +1,39 @@
+/* ptstyle.qss - estilo SOLO para tablas y listas (por ejemplo la lista de PDU de la derecha). Se recarga al guardar.
+   Paleta: tinta #122030 | linea #D5DCE5 | fondo alterno #F4F7FA | cabecera #EEF2F6 | acento #0A6C88 | acento claro #D9EEF5 */
+
+QTreeView, QTableView {
+    background-color: #FFFFFF;
+    alternate-background-color: #F4F7FA;
+    gridline-color: #D5DCE5;
+    color: #122030;
+    border: 1px solid #D5DCE5;
+    selection-background-color: #D9EEF5;
+    selection-color: #122030;
+    outline: 0;
+}
+QTreeView::item, QTableView::item {
+    border-bottom: 1px solid #D5DCE5;
+    border-right: 1px solid #E3E9F0;
+    padding: 0px 5px;
+    min-height: 17px;
+}
+QTreeView::item:hover, QTableView::item:hover { background-color: #EAF5F9; }
+QTreeView::item:selected, QTableView::item:selected { background-color: #D9EEF5; color: #122030; border-bottom: 1px solid #0A6C88; }
+
+QHeaderView::section {
+    background-color: #EEF2F6;
+    color: #122030;
+    border: 0;
+    border-bottom: 2px solid #0A6C88;
+    border-right: 1px solid #D5DCE5;
+    padding: 2px 6px;
+    font-weight: 600;
+}
+
+QScrollBar:vertical   { background: #EEF2F6; width: 12px; margin: 0; }
+QScrollBar:horizontal { background: #EEF2F6; height: 12px; margin: 0; }
+QScrollBar::handle:vertical   { background: #9FB2C4; border-radius: 5px; min-height: 32px; margin: 2px; }
+QScrollBar::handle:horizontal { background: #9FB2C4; border-radius: 5px; min-width: 32px;  margin: 2px; }
+QScrollBar::handle:hover { background: #0A6C88; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; background: none; border: none; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }

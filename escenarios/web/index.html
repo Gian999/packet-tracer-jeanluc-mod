@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PT Escenarios</title>
+<style>
+/* Concepto: panel de control de laboratorio. Tres decisiones (ruteo, acceso, opciones), una acción y un registro en vivo. */
+:root{
+  --bg:#eef2f6; --surface:#ffffff; --ink:#122030; --muted:#566678; --line:#d5dce5; --soft:#f4f7fa;
+  --accent:#0a6c88; --accent-soft:#d9eef5; --accent-ink:#ffffff; --ok:#1f7a44; --bad:#b42318; --warn:#8a5a00;
+  --term:#0f1720; --term-ink:#cfe3f4;
+  --f-head:"Space Grotesk",system-ui,sans-serif; --f-body:"Segoe UI Variable","Segoe UI",system-ui,sans-serif; --f-mono:"Cascadia Mono",Consolas,monospace;
+  --shadow:0 1px 2px rgba(18,32,48,.06),0 8px 24px rgba(18,32,48,.06);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c131b; --surface:#141e29; --ink:#e7eef5; --muted:#94a4b5; --line:#263441; --soft:#1a2633;
+  --accent:#4cc3e0; --accent-soft:#17323d; --accent-ink:#052029; --ok:#5fd18d; --bad:#ff8a80; --warn:#f2c26b;
+  --term:#080d13; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c131b; --surface:#141e29; --ink:#e7eef5; --muted:#94a4b5; --line:#263441; --soft:#1a2633;
+  --accent:#4cc3e0; --accent-soft:#17323d; --accent-ink:#052029; --ok:#5fd18d; --bad:#ff8a80; --warn:#f2c26b;
+  --term:#080d13; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding:24px max(16px,env(safe-area-inset-left,0px)) 48px}
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:18px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-family:var(--f-head);font-size:clamp(1.5rem,3vw,2rem);margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:4px 0 0;max-width:60ch;font-size:14px}
+.status{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:99px;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);transition:background .3s,box-shadow .3s}
+.status.on .dot{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}
+.status.off .dot{background:var(--bad)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid>div{min-width:0}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+html,body{overflow-x:hidden}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-family:var(--f-head);font-size:1.05rem;margin:0 0 4px}
+.card p.hint{margin:0 0 12px;color:var(--muted);font-size:13px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{position:relative;text-align:left;font:inherit;color:inherit;background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:12px 12px 12px 14px;
+  cursor:pointer;transition:transform .16s ease,border-color .16s,background .16s,box-shadow .16s}
+.opt:hover{transform:translateY(-2px);border-color:var(--accent)}
+.opt:active{transform:translateY(0) scale(.99)}
+.opt[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.opt b{display:block;font-weight:600}
+.opt span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.opt[aria-pressed="true"]::after{content:"✓";position:absolute;top:8px;right:10px;color:var(--accent);font-weight:700}
+.opt:focus-visible,.btn:focus-visible,select:focus-visible,.switch input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:14px}
+label.sel{display:flex;gap:8px;align-items:center;font-size:14px}
+select{max-width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.switch{display:inline-flex;gap:10px;align-items:center;cursor:pointer;font-size:14px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch i{width:38px;height:22px;border-radius:99px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.switch input:checked+i{background:var(--accent)}
+.switch input:checked+i::after{transform:translateX(16px)}
+.summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:6px}
+.chip{font-family:var(--f-mono);font-size:12.5px;background:var(--accent-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));padding:3px 10px;border-radius:99px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{font:inherit;font-weight:600;border-radius:10px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);transition:transform .14s,background .14s,border-color .14s,opacity .14s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.bar{height:3px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:14px;opacity:0;transition:opacity .2s}
+.bar.on{opacity:1}
+.bar::after{content:"";display:block;height:100%;width:35%;background:var(--accent);border-radius:3px;animation:run 1.1s ease-in-out infinite}
+@keyframes run{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.log{background:var(--term);color:var(--term-ink);font-family:var(--f-mono);font-size:12.5px;border-radius:12px;padding:12px;height:340px;overflow:auto;border:1px solid var(--line)}
+.log div{display:grid;grid-template-columns:62px 92px minmax(0,1fr);gap:8px;padding:2px 0;animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.log .t{color:#7d92a8}.log .dev{color:#7fd3e6}
+.log .ok .m{color:#7ee0a3}.log .error .m{color:#ffa39b}.log .step .m{color:#ffffff;font-weight:700}
+.empty{color:#93a4b5}
+.checks{display:grid;gap:6px;margin-top:6px}
+.check{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start;padding:6px 8px;border-radius:8px;background:var(--soft);font-size:13.5px}
+.check.ok i{color:var(--ok)} .check.bad i{color:var(--bad)} .check i{font-style:normal;font-weight:700}
+.check small{display:block;color:var(--muted)}
+.vlist{display:grid;gap:6px}
+.v{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:8px;background:var(--soft);font-size:13.5px}
+.v small{color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+footer{color:var(--muted);font-size:12.5px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>PT Escenarios</h1>
+      <p class="sub">Combina enrutamiento y acceso remoto sobre tu red, verifícala y guarda cada versión como un .pkt.</p>
+    </div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusTxt">Buscando Packet Tracer…</span></div>
+  </header>
+
+  <div class="grid">
+    <div style="display:grid;gap:18px">
+      <section class="card">
+        <h2>1 · Enrutamiento</h2>
+        <p class="hint">Cómo aprenden las rutas R-CENTRAL, R-NORTE y R-SUR.</p>
+        <div class="opts" data-group="enrutamiento">
+          <button class="opt" data-v="rip" aria-pressed="true"><b>RIPv2</b><span>Dinámico. Base entregable.</span></button>
+          <button class="opt" data-v="static" aria-pressed="false"><b>Estático</b><span>Rutas manuales en cada router.</span></button>
+          <button class="opt" data-v="both" aria-pressed="false"><b>Estático + RIP</b><span>Estático primero, RIPv2 de respaldo.</span></button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2 · Acceso remoto</h2>
+        <p class="hint">Qué protocolo aceptan las líneas VTY.</p>
+        <div class="opts" data-group="acceso">
+          <button class="opt" data-v="ssh" aria-pressed="true"><b>SSH</b><span>Cifrado. Telnet rechazado.</span></button>
+          <button class="opt" data-v="telnet" aria-pressed="false"><b>Telnet</b><span>Texto plano, solo demostración.</span></button>
+          <button class="opt" data-v="ambos" aria-pressed="false"><b>Telnet + SSH</b><span>Para comparar en Simulación.</span></button>
+        </div>
+        <div class="row" id="alcanceRow" hidden>
+          <label class="sel">Dónde:
+            <select id="alcance">
+              <option value="norte">Solo R-NORTE (como pide la guía)</option>
+              <option value="routers">Los 4 routers</option>
+              <option value="todos">Los 8 equipos</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3 · Opciones</h2>
+        <div class="row" style="margin-top:6px">
+          <label class="switch"><input type="checkbox" id="blockfor" checked><i></i>Bloqueo tras 3 fallos (120 s)</label>
+          <label class="switch"><input type="checkbox" id="simulacion"><i></i>Dejar PT en modo Simulación</label>
+          <label class="switch"><input type="checkbox" id="auto" checked><i></i>Aplicar al elegir</label>
+        </div>
+        <div class="summary" id="estadoActual"><span style="color:var(--muted);font-size:13px">En Packet Tracer ahora:</span><span class="chip" id="chipActual">leyendo…</span></div>
+        <div class="summary">
+          <span class="muted" style="color:var(--muted);font-size:13px">Escenario:</span>
+          <span class="chip" id="chipRuteo"></span><span class="chip" id="chipAcceso"></span>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="bAplicar">Aplicar a Packet Tracer</button>
+          <button class="btn" id="bVerificar">Verificar</button>
+          <button class="btn" id="bCalentar" title="Adelanta el reloj de PT y hace que cada PC aprenda su gateway, el servidor DNS e Internet, para que la primera prueba responda al instante">Calentar red (DNS)</button>
+          <button class="btn" id="bGuardar">Guardar variante</button>
+          <button class="btn" id="bRestaurar">Restaurar base</button>
+        </div>
+        <div class="bar" id="bar"></div>
+        <p class="note">Aplicar guarda la configuración en cada equipo y hace un respaldo de <code>el .pkt base</code> antes de tocar nada. «Guardar variante» crea el archivo en la carpeta <code>variantes</code>.</p>
+      </section>
+    </div>
+
+    <div style="display:grid;gap:18px">
+      <section class="card">
+        <h2>Registro</h2>
+        <div class="log" id="log" aria-live="polite"><div class="empty"><span></span><span></span><span>Sin actividad todavía.</span></div></div>
+      </section>
+      <section class="card">
+        <h2>Verificación</h2>
+        <div class="checks" id="checks"><span class="note" style="margin:0">Pulsa «Verificar» para leer los equipos y probar la conectividad.</span></div>
+      </section>
+      <section class="card">
+        <h2>Variantes guardadas</h2>
+        <div class="vlist" id="vlist"><span class="note" style="margin:0">Todavía no hay variantes.</span></div>
+      </section>
+    </div>
+  </div>
+  <footer>Servidor local en tu equipo (127.0.0.1). Cierra la ventana de consola para detenerlo.</footer>
+</div>
+
+<script>
+const TOKEN = "__TOKEN__";
+const NOMBRE = {rip:"RIPv2", static:"Estatico", both:"Estatico+RIP"};
+const NOMBRE_ACC = {ssh:"SSH", telnet:"Telnet", ambos:"Telnet+SSH"};
+const state = {enrutamiento:"rip", acceso:"ssh"};
+let desde = 0, polling = null, ocupado = false;
+const $ = s => document.querySelector(s);
+
+async function api(path, body){
+  const r = await fetch(path, {method: body===undefined?"GET":"POST", headers:{"X-Token":TOKEN,"Content-Type":"application/json"}, body: body===undefined?undefined:JSON.stringify(body)});
+  return r.json();
+}
+function cfg(){ return {enrutamiento:state.enrutamiento, acceso:state.acceso, alcance:$("#alcance").value, blockfor:$("#blockfor").checked, simulacion:$("#simulacion").checked}; }
+function pintarResumen(){
+  $("#chipRuteo").textContent = NOMBRE[state.enrutamiento];
+  $("#chipAcceso").textContent = NOMBRE_ACC[state.acceso] + (state.acceso!=="ssh" ? " · " + $("#alcance").selectedOptions[0].text.split(" (")[0] : "");
+  $("#alcanceRow").hidden = state.acceso === "ssh";
+}
+document.querySelectorAll(".opts").forEach(g => g.addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if(!b) return;
+  g.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", x===b));
+  state[g.dataset.group] = b.dataset.v; pintarResumen();
+}));
+$("#alcance").addEventListener("change", pintarResumen);
+
+function lock(v){ ocupado = v; document.querySelectorAll(".btn").forEach(b => b.disabled = v); $("#bar").classList.toggle("on", v); }
+function addLog(items){
+  const box = $("#log"); if(box.querySelector(".empty")) box.innerHTML = "";
+  const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+  for(const it of items){
+    const d = document.createElement("div"); d.className = it.kind;
+    d.innerHTML = '<span class="t"></span><span class="dev"></span><span class="m"></span>';
+    d.children[0].textContent = it.t; d.children[1].textContent = it.device; d.children[2].textContent = it.msg; box.appendChild(d);
+  }
+  if(stick) box.scrollTop = box.scrollHeight;
+}
+function pintarChecks(list){
+  const c = $("#checks"); c.innerHTML = "";
+  for(const k of list){
+    const d = document.createElement("div"); d.className = "check " + (k.ok ? "ok" : "bad");
+    d.innerHTML = '<i></i><div><span></span><small></small></div>';
+    d.querySelector("i").textContent = k.ok ? "✔" : "✘"; d.querySelector("span").textContent = k.nombre; d.querySelector("small").textContent = k.detalle; c.appendChild(d);
+  }
+}
+async function pintarVariantes(){
+  const e = await api("/api/estado");
+  const s = $("#status"); s.className = "status " + (e.pt ? "on" : "off"); $("#statusTxt").textContent = e.pt ? "Packet Tracer conectado" : "Packet Tracer no responde";
+  const v = $("#vlist"); if(!e.variantes.length){ v.innerHTML = '<span class="note" style="margin:0">Todavía no hay variantes.</span>'; return; }
+  v.innerHTML = ""; for(const x of e.variantes){ const d = document.createElement("div"); d.className = "v"; d.innerHTML = '<span></span><small></small>'; d.firstChild.textContent = x.nombre; d.lastChild.textContent = x.kb + " KB · " + x.fecha; v.appendChild(d); }
+}
+async function seguir(){
+  const j = await api("/api/job?desde=" + desde); desde = j.next; addLog(j.log);
+  if(j.running){ polling = setTimeout(seguir, 500); return; }
+  lock(false);
+  if(j.result && j.result.checks) pintarChecks(j.result.checks);
+  if(j.name === "leer" && j.result && j.result.estado){ const e = j.result.estado; pintarActual(e); marcar("enrutamiento", e.enrutamiento); marcar("acceso", e.acceso); $("#alcance").value = e.alcance; pintarResumen(); }
+  if(j.name === "aplicar" && j.result && j.result.ok){ pintarActual(cfg()); }
+  pintarVariantes();
+  if(pendiente){ pendiente = false; programarAplicar(); }
+}
+async function lanzar(path, body){
+  if(ocupado) return; desde = 0; $("#log").innerHTML = ""; lock(true);
+  const r = await api(path, body || {});
+  if(!r.iniciado){ lock(false); addLog([{t:"",kind:"error",device:"",msg:"Ya hay una tarea en curso."}]); return; }
+  seguir();
+}
+$("#bAplicar").onclick = () => lanzar("/api/aplicar", cfg());
+$("#bVerificar").onclick = () => lanzar("/api/verificar", {});
+$("#bCalentar").onclick = () => lanzar("/api/calentar", {});
+$("#bRestaurar").onclick = () => lanzar("/api/restaurar", {});
+$("#bGuardar").onclick = () => {
+  const c = cfg(); const nom = "Red_" + NOMBRE[c.enrutamiento] + "_" + NOMBRE_ACC[c.acceso] + (c.acceso!=="ssh" ? "_" + c.alcance : "") + ".pkt";
+  lanzar("/api/guardar", {nombre: nom});
+};
+const ETQ_R = {rip:"RIPv2", static:"Estático", both:"Estático + RIP"}, ETQ_A = {ssh:"SSH", telnet:"Telnet", ambos:"Telnet + SSH"};
+let actual = null, pendiente = false, esperaAplicar = null;
+function marcar(grupo, valor){
+  const g = document.querySelector('.opts[data-group="'+grupo+'"]'); if(!g) return;
+  g.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === valor)); state[grupo] = valor;
+}
+function pintarActual(est){
+  actual = est;
+  $("#chipActual").textContent = ETQ_R[est.enrutamiento] + " · " + ETQ_A[est.acceso] + (est.acceso !== "ssh" ? " (" + est.alcance + ")" : "");
+}
+function distinto(){ const c = cfg(); return !actual || c.enrutamiento !== actual.enrutamiento || c.acceso !== actual.acceso || (c.acceso !== "ssh" && c.alcance !== actual.alcance); }
+function programarAplicar(){
+  if(!$("#auto").checked) return;
+  clearTimeout(esperaAplicar);
+  esperaAplicar = setTimeout(() => {
+    if(!distinto()) return;
+    if(ocupado){ pendiente = true; return; }
+    lanzar("/api/aplicar", cfg());
+  }, 700);
+}
+document.querySelectorAll(".opts").forEach(g => g.addEventListener("click", e => { if(e.target.closest(".opt")) programarAplicar(); }));
+$("#alcance").addEventListener("change", programarAplicar);
+async function leerEstado(){ if(ocupado) return; desde = 0; $("#log").innerHTML = ""; lock(true); const r = await api("/api/leer", {}); if(r.iniciado) seguir(); else lock(false); }
+pintarResumen(); pintarVariantes(); leerEstado(); setInterval(() => { if(!ocupado) pintarVariantes(); }, 5000);
+</script>
+</body>
+</html>

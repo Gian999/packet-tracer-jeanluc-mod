@@ -1,0 +1,18 @@
+﻿# --- generado o con derechos de terceros: NO se sube ---
+iconos/art_backup/
+iconos/nuevo/
+iconos/rechazados/
+plugin/Qt/
+plugin/obj/
+plugin/salida/
+plugin/descargas/
+*.exe
+*.dll
+*.lib
+*.exp
+*.pkt
+*.log
+servidor.json
+capturas/
+respaldos/
+variantes/
